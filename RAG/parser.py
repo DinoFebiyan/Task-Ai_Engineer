@@ -7,7 +7,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 load_dotenv()
 
-llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", temperature=0)
+llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 
 def parse_pdf(data_pdf: bytes, nama_file: str, halaman_uji: list[int] = None
 ) -> list[Document]:
@@ -15,11 +15,19 @@ def parse_pdf(data_pdf: bytes, nama_file: str, halaman_uji: list[int] = None
     docs = []
 
     prompt = (
-        "Ekstrak SELURUH informasi dari halaman laporan keuangan ini secara lengkap dan akurat dalam Bahasa Indonesia:\n"
-        "1. TEKS & POIN BERNOMOR: Salin semua paragraf dan daftar bernomor secara utuh.\n"
-        "2. TABEL: Konversi tabel ke format Markdown Table sesuai kolom tahun (2023, 2024, 2025) dan Pertumbuhan (Nominal & %).\n"
-        "3. GRAFIK / DONUT CHART: Tuliskan judul grafik, kategori legenda (cocokkan dengan narasi di halaman ini jika terpotong), serta sebutkan semua angka persentase tahun 2024 dan 2025 secara eksplisit.\n"
-        "4. INFOGRAFIS / DIAGRAM ALUR: Jelaskan langkah berurutan sesuai arah panah dan salin semua kontak/saluran layanan yang tertera."
+        "Ekstrak SELURUH informasi dari halaman laporan keuangan ini secara lengkap dan akurat dalam Bahasa Indonesia. "
+        "Gunakan persis struktur heading Markdown berikut (hanya tampilkan bagian yang ADA di halaman ini, lewati bagian yang kosong tanpa menulis keterangan 'tidak terdapat', dan jangan tulis kalimat pembuka/penutup):\n"
+        "### 1. TEKS & POIN BERNOMOR\n"
+        "(Salin semua paragraf dan daftar bernomor secara utuh)\n\n"
+        "### 2. TABEL\n"
+        "#### [Judul Tabel]\n"
+        "(Konversi tabel ke format Markdown Table sesuai kolom tahun 2023, 2024, 2025 dan Pertumbuhan Nominal & %)\n\n"
+        "### 3. GRAFIK / DONUT CHART\n"
+        "#### [Judul Grafik]\n"
+        "(Tuliskan kategori legenda(cocokkan dengan narasi di halaman ini jika terpotong)serta sebutkan semua angka persentase tahun 2024 dan 2025 secara eksplisit)\n\n"
+        "### 4. INFOGRAFIS / DIAGRAM ALUR\n"
+        "#### [Judul Infografis]\n"
+        "(Jelaskan langkah berurutan sesuai arah panah dan salin semua kontak/saluran layanan yang tertera)"
     )
 
     total_halaman = len(doc)
@@ -28,13 +36,13 @@ def parse_pdf(data_pdf: bytes, nama_file: str, halaman_uji: list[int] = None
     for indeks_halaman in indeks_target:
         nomor_halaman_pdf = indeks_halaman + 1
         halaman = doc.load_page(indeks_halaman)
-        gambar_halaman = halaman.get_pixmap(matrix=pymupdf.Matrix(2.5, 2.5))
-        gambar_base64 = base64.b64encode(gambar_halaman.tobytes("png")).decode("utf-8")
+        gambar_halaman = halaman.get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5))
+        gambar_base64 = base64.b64encode(gambar_halaman.tobytes("jpeg", jpg_quality=85)).decode("utf-8")
 
         req = HumanMessage(
             content=[
                 {"type": "text", "text": prompt},
-                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{gambar_base64}"}},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{gambar_base64}"}},
             ]
         )
         respons = llm.invoke([req])

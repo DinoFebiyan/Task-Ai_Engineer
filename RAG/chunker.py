@@ -49,8 +49,8 @@ def chunk_docs(docs: list[Document]) -> list[Document]:
 if __name__ == "__main__":
     nama_file_pdf = "Laporan Keuangan Bank Mandiri 2025.pdf"
 
-    with open(nama_file_pdf, "rb") as berkas:
-        Parsing_Doc = parse_pdf(berkas.read(),nama_file_pdf,halaman_uji=[4, 7])
+    with open(nama_file_pdf, "rb") as file:
+        Parsing_Doc = parse_pdf(file.read(),nama_file_pdf,halaman_uji=[4, 7])
 
     Chunks = chunk_docs(Parsing_Doc)
 
