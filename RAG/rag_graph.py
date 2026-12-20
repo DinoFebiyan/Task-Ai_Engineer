@@ -26,7 +26,7 @@ class HasilEvaluasiJawaban(BaseModel):
 
 def get_docs(status: StatusRAG) -> dict:
     db_vektor = get_from_db()
-    retriever = db_vektor.as_retriever(search_kwargs={"k": 2})
+    retriever = db_vektor.as_retriever(search_kwargs={"k": 1})
     results = retriever.invoke(status["pertanyaan"])
     return {"docs": results}
 
