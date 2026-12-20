@@ -1,0 +1,11 @@
+python-dotenv
+pymupdf
+langchain-core
+langchain-google-genai
+langchain-text-splitters
+chromadb
+langchain-chroma
+langgraph
+fastapi
+uvicorn
+python-multipart
