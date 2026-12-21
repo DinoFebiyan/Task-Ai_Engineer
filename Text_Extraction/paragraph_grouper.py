@@ -1,7 +1,7 @@
 import json
 
 class ParagraphGrouper:
-    def __init__(self, ToleransiBesar: float = 0.25, maksAtasBawah: float = 0.85, toleransiAlignment: int = 40):
+    def __init__(self, ToleransiBesar: float = 0.35, maksAtasBawah: float = 0.85, toleransiAlignment: int = 40):
         self.ToleransiBesar = ToleransiBesar
         self.maksAtasBawah = maksAtasBawah
         self.toleransiAlignment = toleransiAlignment
