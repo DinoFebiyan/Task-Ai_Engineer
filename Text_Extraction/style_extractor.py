@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 class StyleExtractor:
-    def __init__(self, rasioFontSize: float = 0.72, batasBoldDensity: float = 0.26):
+    def __init__(self, rasioFontSize: float = 0.75, batasBoldDensity: float = 0.20):
         self.rasioFontSize = rasioFontSize
         self.batasBoldDensity = batasBoldDensity
 
@@ -95,6 +95,16 @@ class StyleExtractor:
                 totalTinggi += b["height"]
             rataTinggi = totalTinggi / max(1, len(daftarBboxBaris))
             fontSizePx = max(10, int(round(rataTinggi * self.rasioFontSize)))
+
+            persenanLebar = 0.56 #0,56 itu rata rata lebar perhuruf, sebenernya fontsize mengukur tinggi, nah lebar itu rata ratanya 0,56% tinggi
+            daftarBarisTeks = blok["teks"].split("\n")
+            for baris in range(len(daftarBarisTeks)):
+                teksBaris = daftarBarisTeks[baris]
+                if baris < len(daftarBboxBaris) and len(teksBaris) > 0:
+                    lebarKotakBaris = daftarBboxBaris[baris]["width"]
+                    estimasiLebarTeks = len(teksBaris) * persenanLebar * fontSizePx
+                    if estimasiLebarTeks > lebarKotakBaris:
+                        fontSizePx = int(lebarKotakBaris / (len(teksBaris) * persenanLebar))
 
             barisSampel = daftarBboxBaris[0]
             for b in daftarBboxBaris:
