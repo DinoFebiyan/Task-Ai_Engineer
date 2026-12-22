@@ -1,14 +1,25 @@
 import json
 
 class ParagraphGrouper:
-    def __init__(self, ToleransiBesar: float = 0.35, maksAtasBawah: float = 0.85, toleransiAlignment: int = 40):
+    def __init__(self, ToleransiBesar: float = 0.50, maksAtasBawah: float = 0.90, toleransiAlignment: int = 65):
         self.ToleransiBesar = ToleransiBesar
         self.maksAtasBawah = maksAtasBawah
         self.toleransiAlignment = toleransiAlignment
 
+    def _satuKolom(self, blokAktif: dict, barisBaru: dict) -> bool:
+        kiriBlok = blokAktif["bbox"]["x"]
+        kananBlok = kiriBlok + blokAktif["bbox"]["width"]
+        kiriBaru = barisBaru["bbox"]["x"]
+        kananBaru = kiriBaru + barisBaru["bbox"]["width"]
+        return not (kananBaru < kiriBlok or kiriBaru > kananBlok)
+
     def _gabungBlok(self, blokAktif: dict, barisBaru: dict) -> bool:
         BboxTerakhir = blokAktif["bbox_perbaris"][-1]
         bboxBaru = barisBaru["bbox"]
+
+        #mengecek apakah blok 1 kolom
+        if not self._satuKolom(blokAktif, barisBaru):
+            return False
 
         #cek besar teks
         tinggiBboxTerakhir = BboxTerakhir["height"]
@@ -24,15 +35,7 @@ class ParagraphGrouper:
         if jarakVertikal < (-0.25 * rataTinggi) or jarakVertikal > (self.maksAtasBawah * rataTinggi):
             return False
 
-        #cek kiri kanan, memisahkan antar kolom atau tabel
-        kiriBlok = blokAktif["bbox"]["x"]
-        kananBlok = kiriBlok + blokAktif["bbox"]["width"]
-        kiriBaru = bboxBaru["x"]
-        kananBaru = kiriBaru + bboxBaru["width"]
-        if kananBaru < kiriBlok or kiriBaru > kananBlok:
-            return False
-
-        # jika semua cek lolos, cek alignment
+        #jika semua cek lolos, cek alignment agar tidak terlalu jauh
         tengahBboxTerakhir = BboxTerakhir["x"] + BboxTerakhir["width"] / 2.0
         tengahBboxBaru = bboxBaru["x"] + bboxBaru["width"] / 2.0
         rataKiri = abs(BboxTerakhir["x"] - bboxBaru["x"]) <= self.toleransiAlignment
@@ -60,14 +63,14 @@ class ParagraphGrouper:
             return hasil
 
         barisUrut = sorted(daftarBaris, key=lambda b: (b["bbox"]["y"], b["bbox"]["x"]))
-        sudahDicek = [False] * len(barisUrut)
+        sudahMemilikiBlok = [False] * len(barisUrut)
         daftarBlok = []
 
         for i, dataBaris in enumerate(barisUrut):
-            if sudahDicek[i]:
+            if sudahMemilikiBlok[i]:
                 continue
 
-            sudahDicek[i] = True
+            sudahMemilikiBlok[i] = True
             blokAktif = {
                 "id": len(daftarBlok) + 1,
                 "teks": dataBaris["teks"],
@@ -81,11 +84,11 @@ class ParagraphGrouper:
             while adaTambahan:
                 adaTambahan = False
                 for j in range(i + 1, len(barisUrut)):
-                    if sudahDicek[j]:
+                    if sudahMemilikiBlok[j]:
                         continue
                     barisBaru = barisUrut[j]
                     if self._gabungBlok(blokAktif, barisBaru):
-                        sudahDicek[j] = True
+                        sudahMemilikiBlok[j] = True
                         blokAktif["teks"] += "\n" + barisBaru["teks"]
                         blokAktif["bbox_perbaris"].append(dict(barisBaru["bbox"]))
                         blokAktif["daftar_baris"].append(barisBaru)
@@ -95,6 +98,9 @@ class ParagraphGrouper:
 
                         blokAktif["rata_confidence"] = round(totalConf / len(blokAktif["daftar_baris"]), 4)
                         adaTambahan = True
+                        break
+                    elif self._satuKolom(blokAktif, barisBaru):
+                        break
 
             daftarBlok.append(blokAktif)
 

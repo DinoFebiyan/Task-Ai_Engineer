@@ -48,6 +48,7 @@ if __name__ == "__main__":
     from ocr_validator import OCRValidator
     from paragraph_grouper import ParagraphGrouper
     from style_extractor import StyleExtractor
+    import json
 
     gambarPath = "ppt/Profile Image Studio  Let's Enable Digital Transformation with Us (2)_page-0001.jpg"
     outputPath = "output/clean_bg_page_0001.png"
@@ -63,3 +64,4 @@ if __name__ == "__main__":
     dataFinal = inpainter.run(gambarPath, dataStyled, outputPath)
 
     print("Background bersih berhasil disimpan di:", dataFinal["background_bersih"])
+    print(json.dumps(dataFinal, indent=2, ensure_ascii=False))
