@@ -6,7 +6,7 @@ from json_generator import JSONGenerator
 from html_generator import HTMLGenerator
 
 if __name__ == "__main__":
-    gambarPath = "ppt/Profile Image Studio  Let's Enable Digital Transformation with Us (2)_page-0004.jpg"
+    gambarPath = "ppt/Profile Image Studio  Let's Enable Digital Transformation with Us (2)_page-0003.jpg"
     outputBgPath = "output/page_0001_clean.png"
     outputJsonPath = "output/page_0001.json"
     outputHtmlPath = "output/page_0001.html"

@@ -1,1 +1,7 @@
 RAG/venv/
+.env
+catatan.txt
+__pycache__/
+RAG/dbvector
+Text_Extraction/venv/
+Text_Extraction/output/

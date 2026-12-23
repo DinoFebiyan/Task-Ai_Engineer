@@ -186,7 +186,7 @@ class HTMLGenerator:
             cursor: pointer;
             }}
             .btn-simpan {{
-            background: ##0b0a47;
+            background: #0b0a47;
             color: #ffffff;
             border: none;
             padding: 7px 14px;
